@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Donor {
+  id         String   @id @default(cuid())
+  firstName  String
+  lastName   String
+  email      String
+  phone      String?
+  address    String
+  city       String
+  state      String
+  zip        String
+  employer   String
+  occupation String
+  createdAt  DateTime @default(now())
+  donations  Donation[]
+}
+
+model Donation {
+  id           String   @id @default(cuid())
+  donorId      String
+  donor        Donor    @relation(fields: [donorId], references: [id])
+  amountCents  Int
+  currency     String   @default("USD")
+  election     String
+  attestations Json
+  stripeSessionId String?
+  createdAt    DateTime @default(now())
+}
+
+model Product {
+  id        String  @id @default(cuid())
+  sku       String  @unique
+  name      String
+  priceCents Int
+  createdAt DateTime @default(now())
+  orders    OrderItem[]
+}
+
+model Order {
+  id         String   @id @default(cuid())
+  email      String
+  totalCents Int
+  createdAt  DateTime @default(now())
+  items      OrderItem[]
+}
+
+model OrderItem {
+  id        String @id @default(cuid())
+  orderId   String
+  order     Order  @relation(fields: [orderId], references: [id])
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Int
+}
